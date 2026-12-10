@@ -1,6 +1,6 @@
 # Guided MCP prompts and completion
 
-REA exposes six provider-neutral investigation workflows through the MCP
+REA++ exposes seven guided analysis workflows through the MCP
 `prompts` capability. They complement the generated tool catalog; they do not add, remove, or
 invoke tools by themselves.
 
@@ -57,12 +57,40 @@ locator unreadable.
 
 | Prompt                            | Purpose                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------ |
+| `choose_analysis_engine`          | Choose IDA or Ghidra from readiness and task capabilities, then verify the binding.  |
 | `investigate_feature`             | Trace a feature from discovery into relevant function evidence.                      |
 | `compare_application_versions`    | Compare two shipped artifacts, with optional static and runtime follow-up.           |
 | `verify_reconstruction`           | Evaluate a finite reconstruction specification against retained comparison Evidence. |
 | `trace_crash`                     | Correlate a crash symptom with static paths and optional process capture evidence.   |
 | `audit_residual_unknowns`         | Audit current residual-unknown heads and evidence-qualified resolution.              |
 | `prepare_bounded_process_capture` | Design a bounded controlled process experiment before execution.                     |
+
+## IDA / Ghidra choice in REA++
+
+The `choose_analysis_engine` workflow accepts `engine: "ida"`, `"ghidra"`, or
+`"auto"`. Omission means the same as `"auto"`: the agent chooses between these
+two engines from observed readiness and required capabilities. Invalid engine
+values are rejected by both MCP prompt and guided-tool access. This workflow
+uses the existing provider selection and does not add another engine adapter.
+
+```json
+{
+  "action": "render",
+  "workflow_id": "choose_analysis_engine",
+  "arguments": { "engine": "auto", "task": "Explain the native startup code" }
+}
+```
+
+Send that object to `guided_workflows`, or request the native MCP prompt with
+the same workflow name and string arguments. The returned guidance asks the
+agent to inspect candidates using `binary_session`, then call `open_binary`
+with an explicit `provider_id` and verify the resulting binding. Rendering alone
+does not select an engine. An explicit choice is never silently replaced after
+a failed open. Switching can discard ephemeral edits.
+
+The workflow's auto choice is limited to IDA/Ghidra. It does not forward the
+general REA `provider_id: "auto"` policy, which can select other engines.
+See [REA++ setup and MCP compatibility](../rea-plus-plus.md).
 
 A `REA_MCP_TOOL_FAMILIES` scope advertises a workflow when its required tools
 belong to selected families. Optional APK, managed, Apple-resource, and archive

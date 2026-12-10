@@ -338,7 +338,9 @@ function registerPromptInputContracts(): void {
     const client = await connect(createServer({ kind: "session", session }));
     retainPromptResources(session);
 
-    for (const contract of PROMPT_CONTRACTS)
+    for (const contract of PROMPT_CONTRACTS.filter((candidate) =>
+      Object.values(candidate.arguments).some((argument) => argument.required),
+    ))
       await expect(client.getPrompt({ name: contract.name })).rejects.toThrow(
         /Invalid arguments/u,
       );
@@ -396,6 +398,7 @@ describe("guided prompt family scope", () => {
     const prompts = (await client.listPrompts()).prompts;
     expect(prompts.map(({ name }) => name).sort()).toEqual([
       "audit_residual_unknowns",
+      "choose_analysis_engine",
       "prepare_bounded_process_capture",
       "verify_reconstruction",
     ]);
@@ -1075,6 +1078,7 @@ const fixtureSession = (
 const MINIMUM_PROMPT_ARGUMENTS: Readonly<
   Record<string, Readonly<Record<string, string>>>
 > = {
+  choose_analysis_engine: {},
   investigate_feature: { feature: "offline search" },
   compare_application_versions: {
     left_target_path: "/tmp/left.app",

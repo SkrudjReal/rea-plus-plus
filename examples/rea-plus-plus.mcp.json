@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rea-plus-plus": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/rea-plus-plus/scripts/rea.mjs", "mcp"]
+    }
+  }
+}

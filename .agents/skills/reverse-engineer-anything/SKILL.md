@@ -329,6 +329,21 @@ explicit path or endpoint and do not need it.
   `provider_id`. Without an active target, `binary_session({})` shows host
   availability and leaves target support unknown.
 
+### REA++: choose IDA or Ghidra
+
+When asked to choose IDA/Ghidra, preserve an explicit choice. For optional
+selection guidance, call `guided_workflows` with `action: "render"`,
+`workflow_id: "choose_analysis_engine"`, and `arguments: {"engine":"auto"}`;
+valid engine values are `ida`, `ghidra`, and `auto` (also the omitted default).
+The same workflow is available as an MCP prompt. Rendering only returns advice.
+Inspect `binary_session` candidates and task capabilities, bind with an explicit
+`open_binary.provider_id`, and verify `analysis_provider_binding`. This auto
+workflow chooses only between IDA and Ghidra, whereas general REA auto routing
+can select other providers. Report an unavailable requested engine and its
+remediation instead of silently substituting another. Preserve selected load
+options; switching may discard ephemeral provider edits. An arbitrary IDA MCP
+server is not necessarily a supported REA protocol profile.
+
 For an existing IDA MCP configuration, use `open_binary` with the original
 input binary and `provider_id: "ida"`. Only the Hex-Rays (`hexrays`) profile
 also admits an existing `.idb` or `.i64`: pass the database path to start from

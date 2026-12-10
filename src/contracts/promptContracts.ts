@@ -1,3 +1,4 @@
+import { ANALYSIS_ENGINE_PROMPT } from "./analysisEnginePrompt.js";
 import type { TOOL_CONTRACTS } from "./toolContracts.js";
 import { z } from "zod";
 
@@ -24,6 +25,7 @@ export interface PromptArgumentContract {
   readonly description: string;
   readonly required: boolean;
   readonly completion?: PromptCompletionKind;
+  readonly choices?: readonly [string, ...string[]];
 }
 
 interface PromptWorkflowStep {
@@ -61,10 +63,11 @@ const required = (description: string): PromptArgumentContract => ({
 export const guidedPromptArgumentSchema = (
   argument: PromptArgumentContract,
 ) => {
-  const value = z
-    .string()
-    .regex(NON_BLANK_PATTERN, NON_BLANK_MESSAGE)
-    .describe(argument.description);
+  const value = (
+    argument.choices === undefined
+      ? z.string().regex(NON_BLANK_PATTERN, NON_BLANK_MESSAGE)
+      : z.enum(argument.choices)
+  ).describe(argument.description);
   return argument.required ? value : value.optional();
 };
 
@@ -149,6 +152,7 @@ ${discipline}`;
 
 /** Complete guided workflow inventory advertised through MCP prompts. */
 export const PROMPT_CONTRACTS = [
+  ANALYSIS_ENGINE_PROMPT,
   {
     name: "investigate_feature",
     title: "Investigate a feature",
@@ -209,7 +213,7 @@ export const PROMPT_CONTRACTS = [
       {
         tools: ["open_binary"],
         instruction:
-          "For native code, open_binary with path=target_path only when the required target is not active, using a configured provider with the needed capabilities.",
+          "For native code, honor a supplied provider_id when opening the target. For an explicit IDA/Ghidra choice or an engine-readiness question, use the choose_analysis_engine guided workflow. Otherwise open_binary with path=target_path only when the required target is not active, using a configured provider with the needed capabilities.",
       },
       {
         tools: ["open_binary", "inspect_artifact"],

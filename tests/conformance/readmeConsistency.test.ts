@@ -45,14 +45,14 @@ describe("onboarding documentation product facts", () => {
     );
   });
 
-  it("keeps translated onboarding commands aligned with the English examples", async () => {
+  it("keeps translated upstream onboarding commands aligned with the English examples", async () => {
     const inventory = JSON.parse(
       await readFile(resolve("website/locales/languages.json"), "utf8"),
     ) as { code: string; readme: string }[];
     const translatedReadmes = inventory
       .filter((language) => language.code !== "en")
       .map((language) => language.readme);
-    const english = await shellExamples("README.md");
+    const english = await shellExamples("README.upstream.md");
     for (const path of translatedReadmes)
       expect(await shellExamples(path), path).toEqual(english);
   });
