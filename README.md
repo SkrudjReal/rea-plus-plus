@@ -42,9 +42,9 @@ Then ask your agent: “Use REA++ to choose IDA or Ghidra for this binary and ve
 | Shared routing              | Analysis uses existing `open_binary.provider_id`; rendering itself does not switch engines.          |
 | Existing REA tools          | Original CLI, MCP, analysis providers and evidence workflows remain available.                       |
 
-IDA and Ghidra must be supplied and configured separately. IDA Assist is a different
-MCP interface from REA's supported IDA profiles; this change does not add an Assist
-protocol adapter. See [setup, examples and limitations](docs/rea-plus-plus.md).
+IDA and Ghidra must be supplied and configured separately. The bundled read-only
+[IDA Assist facade](bridge/ida-assist/rea_ida_assist.py) connects Assist to REA's
+attached native profile. See [setup, examples and limitations](docs/rea-plus-plus.md).
 
 ## Documentation
 

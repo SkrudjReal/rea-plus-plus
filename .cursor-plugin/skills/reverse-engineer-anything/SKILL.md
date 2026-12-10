@@ -344,6 +344,12 @@ remediation instead of silently substituting another. Preserve selected load
 options; switching may discard ephemeral provider edits. An arbitrary IDA MCP
 server is not necessarily a supported REA protocol profile.
 
+For IDA Assist, use REA++'s bundled read-only facade with an attached native
+registration selected by `REA_IDA_MCP_CONFIG`. See the
+[Assist connection guide](https://github.com/SkrudjReal/rea-plus-plus/blob/rea-plus-plus/docs/rea-plus-plus.md#connect-ida-assist-on-windows).
+The target must already be open in IDA. Multiple open databases require an
+unambiguous adapter `--database` selection; check the input hash after binding.
+
 For an existing IDA MCP configuration, use `open_binary` with the original
 input binary and `provider_id: "ida"`. Only the Hex-Rays (`hexrays`) profile
 also admits an existing `.idb` or `.i64`: pass the database path to start from

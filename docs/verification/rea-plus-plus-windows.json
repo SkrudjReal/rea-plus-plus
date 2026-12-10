@@ -1,0 +1,83 @@
+{
+  "verified_date": "2026-12-11",
+  "platform": "Windows x64",
+  "node_version": "24.22.3",
+  "ida_version": "9.5",
+  "assist_version": "1.0.0",
+  "ghidra_version": "12.2",
+  "java_version": "25.0.5",
+  "native_artifact": {
+    "platform": "win32",
+    "architecture": "x64",
+    "abiVersion": 1,
+    "nodeApiVersion": 8,
+    "artifact": "rea-windows-x64.node",
+    "packageVersion": "7.0.0",
+    "artifactSha256": "bcb0b9ec6ec07b8d3666cd8ffc6331f5bc99151541b08e0a7eb8f2636787154c"
+  },
+  "sample": {
+    "kind": "Own .NET x64 native apphost; native wrapper analysis only",
+    "sha256": "073a8f8cc1ca2c2ab16a021ba25afd86a269df2182a4b26c8f5db222334b1242",
+    "executed": false
+  },
+  "transport": "stdio MCP",
+  "engine_switch_sequence": ["ida", "ghidra", "ida"],
+  "live_checks": [
+    {
+      "provider": "ida",
+      "function_address": "0x140001000",
+      "function_name": "report_outdated_framework_error",
+      "pseudocode_characters": 588,
+      "pseudocode_sha256": "70a11adf93d179a9515ee7e3698329b2378e70f50a27b9f8ed399205058116ac",
+      "binding_verified": true,
+      "input_sha256_verified": true
+    },
+    {
+      "provider": "ghidra",
+      "function_address": "0x140001000",
+      "function_name": "FUN_140001000",
+      "pseudocode_characters": 895,
+      "pseudocode_sha256": "8b556cd8b2a648cbba25948b62952ec35841706ef4b855bcdd7d35410a94f157",
+      "binding_verified": true,
+      "input_sha256_verified": true
+    },
+    {
+      "provider": "ida",
+      "function_address": "0x140001000",
+      "function_name": "report_outdated_framework_error",
+      "pseudocode_characters": 588,
+      "pseudocode_sha256": "70a11adf93d179a9515ee7e3698329b2378e70f50a27b9f8ed399205058116ac",
+      "binding_verified": true,
+      "input_sha256_verified": true
+    }
+  ],
+  "auto_workflow_rendered": true,
+  "auto_is_agent_guidance_not_a_hidden_fallback": true,
+  "wrong_input_identity_refused": true,
+  "silent_provider_fallback": false,
+  "attached_ida_remained_open": true,
+  "native_artifact_verifier": "passed",
+  "build_cached": "passed: 3 successful tasks",
+  "python_facade_tests": {
+    "passed": 6
+  },
+  "focused_node_tests": {
+    "initial_passed": 87,
+    "initial_timed_out": 1,
+    "initial_timeout_ms": 30000,
+    "isolated_recheck": {
+      "test": "retains every concurrently resolved registration factory without eviction",
+      "passed": true,
+      "timeout_ms": 120000,
+      "test_duration_ms": 49948
+    },
+    "unique_tests_passed_across_runs": 88
+  },
+  "codex_mcp_registration": "rea-plus-plus enabled stdio",
+  "scope_limits": [
+    "Single native PE AMD64 sample and one function",
+    "No dynamic target execution",
+    "No general cross-architecture claim",
+    "No AI-model evaluation"
+  ]
+}

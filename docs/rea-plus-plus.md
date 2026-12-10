@@ -3,8 +3,9 @@
 REA++ is a source fork of [morluto/rea](https://github.com/morluto/rea).
 It adds a validated `choose_analysis_engine` guided workflow to the existing
 MCP prompts and `guided_workflows` tool. Analysis still uses REA's existing
-provider registry, lifecycle, errors, and evidence. It does not replace engine
-adapters or grant capabilities an engine does not have.
+provider registry, lifecycle, errors, and evidence. The bundled IDA Assist facade
+also translates seven read-only operations into the existing attached IDA
+native profile. It does not grant capabilities an engine does not have.
 
 ## Use the fork
 
@@ -19,7 +20,7 @@ node scripts/rea.mjs mcp
 
 Register this checkout's absolute `scripts/rea.mjs` path with your MCP client.
 Use [the configuration example](../examples/rea-plus-plus.mcp.json), replacing
-both placeholder paths. The original `npx rea-agents setup` and
+the placeholder paths and engine environment values. The original `npx rea-agents setup` and
 `npx rea-agents@latest setup` commands remain the upstream onboarding path;
 they do not install this fork's changes. No fork npm package is published.
 
@@ -79,11 +80,34 @@ file. Target support remains unknown until there is evidence for that target.
 The workflow does not download engines, activate licenses, or alter global
 permissions. Existing provider limitations still apply.
 
-**IDA Assist is not the Hex-Rays headless `hexrays` MCP profile.** A working
-direct `assist.exe --mcp` connection alone does not establish REA compatibility.
-This fork adds engine-selection guidance; it does not add an Assist-to-REA
-protocol adapter. Keep an existing direct Assist registration separate unless
-a compatible adapter has been implemented and verified.
+### Connect IDA Assist on Windows
+
+1. Open the intended binary in IDA, let automatic analysis finish, and open
+   Assist. Keep the existing direct Assist MCP registration available.
+2. Copy [examples/ida-assist.mcp.json](../examples/ida-assist.mcp.json) to a local
+   configuration file. Set `command` to the installed Python executable and the
+   first `args` value to this checkout's `bridge/ida-assist/rea_ida_assist.py`.
+   Python uses only its standard library. The adapter finds `assist.exe` beneath
+   `%APPDATA%`; add `--assist` and its absolute path for another installation.
+3. Point `REA_IDA_MCP_CONFIG` to that file in the REA++ MCP environment, together
+   with `GHIDRA_INSTALL_DIR` and `JAVA_HOME`. Use Ghidra 12.2+ and the full JDK
+   required by the installation; Ghidra 12.2 requires JDK 25+.
+4. If several IDA databases are open, append `--database` and an unambiguous
+   database name or hash from Assist `list_databases` to the adapter's `args`.
+   Omission uses Assist's single-database routing. Ambiguity is an error.
+5. In REA++, open the same input binary with `provider_id: "ida"`, or select
+   `"ghidra"` for Ghidra's private analysis. Verify `binary_session` afterwards.
+
+The facade serves `list_funcs`, `lookup_funcs`, `find_regex`, `decompile`,
+`disasm`, `callees`, `xrefs_to` and the input-identity metadata resource.
+It pins the Assist database identity after selection, reports the input SHA-256,
+and rejects write/debug/lifecycle operations. Function and string queries page
+through SQL; upstream requests have a bounded timeout. Closing REA releases
+the adapter and its own Assist bridge process; the attached IDA database stays open.
+
+The registration uses `mode: "attached"`, `protocol: "native"`, and stdio.
+It is a data-compatible facade, not the upstream ida-free-mcp plugin or the
+Hex-Rays headless `hexrays` profile. The target must already be open in IDA.
 
 Switching target/provider can discard ephemeral edits. REA's attached IDA
 contract leaves the user's GUI database open and does not save it. The direct
@@ -92,12 +116,34 @@ that authority to the REA adapter.
 
 ## Verification scope
 
-The added MCP regression exercises workflow discovery, prompt/tool rendering
+The MCP regression exercises workflow discovery, prompt/tool rendering
 parity, `ida`/`ghidra`/`auto` and omitted choices, invalid-choice rejection, and
 the absence of analysis during rendering. Existing provider-selection tests
 cover routing independently. These tests do not establish that a new AI model
 will follow the guidance or that a local Ghidra/IDA installation is available.
-Real engine execution requires separate provider verification.
+Real engine execution requires separate provider verification. The Python facade
+has standard-library tests under `bridge/ida-assist`; run them with
+`python -m unittest discover -s bridge/ida-assist -p 'test_*.py'`.
+
+### Verified Windows run
+
+On 2026-12-11 the source-built Windows x64 addon passed its ABI, PE and SHA-256
+checks, and `npm run build:cached` completed all three tasks. One real stdio MCP
+session switched **IDA Assist → Ghidra 12.2 → IDA Assist**, reading the same
+PE AMD64 input and obtaining nonempty pseudocode for `0x140001000` from each
+engine. Provider bindings, input hashes and reported pseudocode availability
+were checked. A different input hash was refused during IDA analysis without
+switching to Ghidra; the attached IDA process and original input remained open.
+
+See the [sanitized verification receipt](verification/rea-plus-plus-windows.json).
+The sample was a self-built .NET native apphost: this verifies its native wrapper,
+not C# body decompilation or arbitrary architecture support. `auto` remains agent
+guidance; this run verifies real explicit engine switches, not an AI-model trial.
+
+The focused Node checks passed 87 tests with one upstream 40-registration stress
+case exceeding its default 30-second deadline on Windows. Its isolated recheck
+with a 120-second deadline passed all assertions in 49.95 seconds. The receipt
+records both outcomes; the Python facade checks passed all six tests.
 
 ## Attribution
 

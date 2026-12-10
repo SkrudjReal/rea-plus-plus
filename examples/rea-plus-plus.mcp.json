@@ -2,7 +2,12 @@
   "mcpServers": {
     "rea-plus-plus": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/rea-plus-plus/scripts/rea.mjs", "mcp"]
+      "args": ["/absolute/path/to/rea-plus-plus/scripts/rea.mjs", "mcp"],
+      "env": {
+        "REA_IDA_MCP_CONFIG": "/absolute/path/to/ida-assist.mcp.json",
+        "GHIDRA_INSTALL_DIR": "/absolute/path/to/ghidra_12.2_PUBLIC",
+        "JAVA_HOME": "/absolute/path/to/jdk-25"
+      }
     }
   }
 }

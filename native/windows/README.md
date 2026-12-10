@@ -12,6 +12,10 @@ There is no environment override for loading an arbitrary native module.
 
 The artifact lane requires Linux, MinGW-w64 `x86_64-w64-mingw32-g++`,
 `x86_64-w64-mingw32-dlltool`, and `tar`. It never installs these commands.
+Use GNU Binutils 2.45 or newer for both `dlltool` and the linker actually invoked
+by GCC. Binutils 2.41 emits an incompatible delay-import layout. GCC can retain a
+configured linker path even after `PATH` changes; confirm the selected linker
+with a trivial `-Wl,--version` link probe before building.
 Node-API headers are reused from the build cache or downloaded from the
 pinned official Node release with its published SHA-256 checked.
 
