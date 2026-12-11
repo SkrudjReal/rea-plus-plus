@@ -11,10 +11,19 @@ import time
 
 
 def decode_payload(text):
-    match = re.search(r"(?m)^\s*payload:\s*'?([0-9A-Fa-f]+)\s*$", text)
-    if not match:
+    # Assist can render local results as TOON and selected peer results as JSON.
+    if text.lstrip().startswith('{'):
+        value = json.loads(text)
+        rows = value.get('rows', [])
+        if value.get('truncated') or value.get('_view', {}).get('page', {}).get('truncated') or len(rows) != 1:
+            raise ValueError('Missing or truncated SQL payload')
+        payload = rows[0].get('payload')
+    else:
+        match = re.search(r"(?m)^\s*payload:\s*'?([0-9A-Fa-f]+)\s*$", text)
+        payload = match[1] if match else None
+    if not isinstance(payload, str) or re.fullmatch(r'[0-9A-Fa-f]+', payload) is None:
         raise ValueError('Missing or truncated SQL payload')
-    return json.loads(bytes.fromhex(match[1]).decode('utf-8'))
+    return json.loads(bytes.fromhex(payload).decode('utf-8'))
 
 
 class Bridge:
@@ -94,6 +103,12 @@ class Bridge:
             raise RuntimeError('IDA database identity changed')
         if selected:
             self.target = selected
+        return self.payload(result)
+
+    @staticmethod
+    def payload(result):
+        if result.get('isError'):
+            raise RuntimeError(str(result.get('content')))
         text = '\n'.join(c.get('text', '') for c in result.get('content', []))
         match = re.search(r'\[assist:tool-output\]\s*([\s\S]*?)\s*\[/assist:tool-output\]', text)
         if not match:
@@ -203,7 +218,13 @@ def page_arguments(offset, count):
 
 
 def serve(options):
-    bridge = Bridge(options.assist, options.database, options.timeout)
+    if options.launch:
+        from assist_worker import ManagedBridge
+        bridge = ManagedBridge(options, Bridge)
+        tools = TOOLS + ['idb_open', 'idb_list', 'idb_close', 'server_health']
+    else:
+        bridge = Bridge(options.assist, options.database, options.timeout)
+        tools = TOOLS
     try:
         for line in sys.stdin:
             msg = json.loads(line)
@@ -214,13 +235,13 @@ def serve(options):
                 if method == 'initialize':
                     result = {'protocolVersion': args['protocolVersion'], 'capabilities': {'tools': {}, 'resources': {}}, 'serverInfo': {'name': 'rea-ida-assist-readonly', 'version': '1.0'}}
                 elif method == 'tools/list':
-                    result = {'tools': [{'name': n, 'description': 'Read-only IDA Assist compatibility operation', 'inputSchema': {'type': 'object', 'additionalProperties': True}} for n in TOOLS]}
+                    result = {'tools': [{'name': n, 'description': 'IDA Assist private-worker lifecycle' if n not in TOOLS else 'Read-only IDA Assist compatibility operation', 'inputSchema': {'type': 'object', 'additionalProperties': True}} for n in tools]}
                 elif method == 'resources/list':
                     result = {'resources': [{'uri': 'ida://idb/metadata', 'name': 'Input identity', 'mimeType': 'application/json'}]}
                 elif method == 'resources/read' and args['uri'] == 'ida://idb/metadata':
                     result = {'contents': [{'uri': args['uri'], 'mimeType': 'application/json', 'text': json.dumps(bridge.metadata())}]}
                 elif method == 'tools/call':
-                    if args['name'] not in TOOLS:
+                    if args['name'] not in tools:
                         raise ValueError('Tool not permitted')
                     value = bridge.dispatch(args['name'], args.get('arguments', {}))
                     result = {'content': [{'type': 'text', 'text': json.dumps(value)}]}
@@ -239,10 +260,17 @@ def serve(options):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--assist', help='Path to the installed IDA Assist bridge executable')
+    parser.add_argument('--launch', action='store_true', help='Serve REA headless lifecycle and launch a private automated IDA process for each leased input')
+    parser.add_argument('--ida', default=os.environ.get('REA_IDA_EXECUTABLE'), help='Absolute path to ida.exe for automatic launch')
+    parser.add_argument('--startup-timeout', type=float, default=120, help='Seconds to wait for the owned IDA process and automatic analysis')
     parser.add_argument('--database', default=os.environ.get('REA_IDA_ASSIST_DATABASE'),
                         help='Unambiguous database name or hash from IDA Assist list_databases')
     parser.add_argument('--timeout', type=float, default=60, help='Seconds per upstream request')
     options = parser.parse_args()
     if not 0 < options.timeout <= 300:
         parser.error('--timeout must be greater than zero and at most 300 seconds')
+    if not 0 < options.startup_timeout <= 600:
+        parser.error('--startup-timeout must be greater than zero and at most 600 seconds')
+    if options.launch and options.database:
+        parser.error('--launch cannot attach to a caller-selected --database')
     serve(options)

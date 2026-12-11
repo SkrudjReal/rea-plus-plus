@@ -40,11 +40,13 @@ Then ask your agent: “Use REA++ to choose IDA or Ghidra for this binary and ve
 | IDA / Ghidra choice         | `choose_analysis_engine` prompt and `guided_workflows` access; validated `ida`, `ghidra`, or `auto`. |
 | Availability-aware guidance | Inspect live candidates, preserve an explicit choice, and verify the resulting binding.              |
 | Shared routing              | Analysis uses existing `open_binary.provider_id`; rendering itself does not switch engines.          |
+| Automatic IDA startup       | Launches a private IDA worker for the selected input and releases it on close or target switch.      |
 | Existing REA tools          | Original CLI, MCP, analysis providers and evidence workflows remain available.                       |
 
 IDA and Ghidra must be supplied and configured separately. The bundled read-only
-[IDA Assist facade](bridge/ida-assist/rea_ida_assist.py) connects Assist to REA's
-attached native profile. See [setup, examples and limitations](docs/rea-plus-plus.md).
+[IDA Assist facade](bridge/ida-assist/rea_ida_assist.py) launches IDA automatically
+through REA's private-worker lifecycle. Manual attachment remains optional.
+See [setup, examples and limitations](docs/rea-plus-plus.md).
 
 ## Documentation
 

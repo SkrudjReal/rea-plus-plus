@@ -1,0 +1,10 @@
+{
+  "mode": "attached",
+  "type": "stdio",
+  "protocol": "native",
+  "command": "/absolute/path/to/python",
+  "args": [
+    "/absolute/path/to/rea-plus-plus/bridge/ida-assist/rea_ida_assist.py"
+  ],
+  "timeoutMs": 60000
+}

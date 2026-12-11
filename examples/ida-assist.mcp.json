@@ -1,10 +1,12 @@
 {
-  "mode": "attached",
+  "mode": "headless",
   "type": "stdio",
-  "protocol": "native",
   "command": "/absolute/path/to/python",
   "args": [
-    "/absolute/path/to/rea-plus-plus/bridge/ida-assist/rea_ida_assist.py"
+    "/absolute/path/to/rea-plus-plus/bridge/ida-assist/rea_ida_assist.py",
+    "--launch",
+    "--ida",
+    "/absolute/path/to/ida.exe"
   ],
-  "timeoutMs": 60000
+  "timeoutMs": 300000
 }

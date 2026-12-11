@@ -1,0 +1,31 @@
+{
+  "verified_date": "2026-12-11",
+  "platform": "Windows x64",
+  "automatic_startup": true,
+  "fixture": "Two fresh PE AMD64 copies with different hashes, never manually opened",
+  "worker": "ida.exe -A in an owned hidden process via IDA Assist",
+  "same_mcp_session_retargeting": true,
+  "spaced_input_and_workspace_paths": true,
+  "original_ida_preserved": true,
+  "worker_processes_released": true,
+  "private_workspaces_released": true,
+  "original_input_unchanged": true,
+  "cases": [
+    {
+      "case": "A",
+      "input_sha256": "f3b1fd31a3585cded06c6af06d913bae986f0828ad06242c88ae5ff69527ef8f",
+      "pseudocode_characters": 588
+    },
+    {
+      "case": "B",
+      "input_sha256": "4f0eb38eb329ed5399ad5395ee59442d531d7d1dd9b2008b5b4483201d41ff28",
+      "pseudocode_characters": 588
+    }
+  ],
+  "missing_ida_executable_refused_without_new_worker": true,
+  "python_tests_passed": 16,
+  "build_cached": "passed: 3 tasks",
+  "startup_trigger": "first analysis request after open_binary",
+  "protocol": "REA database-supervisor lifecycle",
+  "codex_tool_timeout_seconds": 300
+}

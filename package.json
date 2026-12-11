@@ -52,6 +52,7 @@
     "install.sh",
     "bridge/hopper_bridge.py",
     "bridge/ida-assist/rea_ida_assist.py",
+    "bridge/ida-assist/assist_worker.py",
     "bridge/ida/hexrays_queries.py",
     "bridge/cutter/rea_bridge.py",
     "bridge/native/NativeUIChildren.swift",

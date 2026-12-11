@@ -76,6 +76,9 @@ class FacadeTests(unittest.TestCase):
         rows = [{'addr': '0x1000'}]
         encoded = json.dumps(rows).encode().hex()
         self.assertEqual(adapter.decode_payload('payload: ' + encoded), rows)
+        self.assertEqual(adapter.decode_payload(json.dumps({'rows':[{'payload':encoded}],'truncated':False})),rows)
+        with self.assertRaisesRegex(ValueError, 'Missing or truncated'):
+            adapter.decode_payload(json.dumps({'rows':[{'payload':encoded}],'truncated':True}))
         with self.assertRaisesRegex(ValueError, 'Missing or truncated'):
             adapter.decode_payload('truncated: true')
         for offset, count in ((-1, 2), (0, 1001), (False, 2), (0, 0)):

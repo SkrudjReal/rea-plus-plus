@@ -20,11 +20,12 @@ The headless profile is defined by the database-supervisor API, not by an upstre
 
 ## Analyze an already-open GUI target
 
-REA++ also includes a read-only facade for **IDA Assist**. It translates Assist
-into this attached native profile, including the metadata resource and the seven
-required tools. See [Connect IDA Assist on Windows](../rea-plus-plus.md#connect-ida-assist-on-windows)
-and [the registration example](../../examples/ida-assist.mcp.json). The intended
-binary must already be open in IDA; the facade never saves or closes its database.
+REA++ also includes a read-only facade for **IDA Assist**. Its default
+[automatic registration](../../examples/ida-assist.mcp.json) implements the
+supervisor lifecycle and starts an owned private IDA process for the selected
+input. The optional [attached registration](../../examples/ida-assist-attached.mcp.json)
+uses this native profile for an existing GUI database. See
+[Connect IDA Assist on Windows](../rea-plus-plus.md#connect-ida-assist-on-windows).
 
 Attached analysis uses the [native IDA MCP bridge](#native-ida-mcp-bridge). Write its local endpoint to a JSON file with `"protocol": "native"`. An existing `mcpServers` object with an `ida-pro-mcp` entry is also accepted; add `"protocol": "native"` to that entry. For example:
 

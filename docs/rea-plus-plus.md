@@ -4,8 +4,9 @@ REA++ is a source fork of [morluto/rea](https://github.com/morluto/rea).
 It adds a validated `choose_analysis_engine` guided workflow to the existing
 MCP prompts and `guided_workflows` tool. Analysis still uses REA's existing
 provider registry, lifecycle, errors, and evidence. The bundled IDA Assist facade
-also translates seven read-only operations into the existing attached IDA
-native profile. It does not grant capabilities an engine does not have.
+also translates seven read-only operations and supports REA's existing private
+worker lifecycle for automatic IDA startup. It does not grant capabilities an
+engine does not have.
 
 ## Use the fork
 
@@ -82,32 +83,45 @@ permissions. Existing provider limitations still apply.
 
 ### Connect IDA Assist on Windows
 
-1. Open the intended binary in IDA, let automatic analysis finish, and open
-   Assist. Keep the existing direct Assist MCP registration available.
+1. Use the installed IDA Pro and Assist plugin. Manual binary opening is not
+   required with the automatic registration below.
 2. Copy [examples/ida-assist.mcp.json](../examples/ida-assist.mcp.json) to a local
    configuration file. Set `command` to the installed Python executable and the
    first `args` value to this checkout's `bridge/ida-assist/rea_ida_assist.py`.
+   Keep `--launch`, and set the `--ida` argument to the installed `ida.exe`.
    Python uses only its standard library. The adapter finds `assist.exe` beneath
    `%APPDATA%`; add `--assist` and its absolute path for another installation.
 3. Point `REA_IDA_MCP_CONFIG` to that file in the REA++ MCP environment, together
    with `GHIDRA_INSTALL_DIR` and `JAVA_HOME`. Use Ghidra 12.2+ and the full JDK
    required by the installation; Ghidra 12.2 requires JDK 25+.
-4. If several IDA databases are open, append `--database` and an unambiguous
-   database name or hash from Assist `list_databases` to the adapter's `args`.
-   Omission uses Assist's single-database routing. Ambiguity is an error.
-5. In REA++, open the same input binary with `provider_id: "ida"`, or select
-   `"ghidra"` for Ghidra's private analysis. Verify `binary_session` afterwards.
+4. Call `open_binary` with the desired original input and `provider_id: "ida"`,
+   then an analysis tool such as `analyze_function`. Route opening is lazy:
+   the first analysis request creates the worker and opens the input automatically.
+5. REA creates and verifies a private input copy; the facade starts a separate
+   `ida.exe -A`, selects its Assist database by process ID and input hash, and waits
+   for automatic analysis. Switching targets or calling `close_binary` releases
+   this owned process and the private workspace. Existing IDA sessions stay open.
 
 The facade serves `list_funcs`, `lookup_funcs`, `find_regex`, `decompile`,
 `disasm`, `callees`, `xrefs_to` and the input-identity metadata resource.
 It pins the Assist database identity after selection, reports the input SHA-256,
 and rejects write/debug/lifecycle operations. Function and string queries page
 through SQL; upstream requests have a bounded timeout. Closing REA releases
-the adapter and its own Assist bridge process; the attached IDA database stays open.
+the adapter and its own Assist bridge process.
 
-The registration uses `mode: "attached"`, `protocol: "native"`, and stdio.
-It is a data-compatible facade, not the upstream ida-free-mcp plugin or the
-Hex-Rays headless `hexrays` profile. The target must already be open in IDA.
+The automatic registration uses `mode: "headless"`, omits `protocol`, and passes
+`--launch` over stdio. The facade implements the supervisor's `idb_open`,
+`idb_list`, `idb_close`, and `server_health` alongside the native reads. Here the
+private worker is the normal GUI `ida.exe -A` automated in a hidden process;
+it is not idalib or `idat.exe`. The startup/analysis wait defaults to 120 seconds
+and can be set with `--startup-timeout` (up to 600 seconds). Choose a registration
+and MCP-client request timeout long enough for the selected startup budget.
+For Codex, a per-server `tool_timeout_sec = 300` accommodates the example budget.
+
+For manual attachment, use [the attached registration](../examples/ida-assist-attached.mcp.json):
+`mode: "attached"`, `protocol: "native"`, without `--launch`. That mode expects
+an already-open binary. With several databases, pass `--database` and an
+unambiguous Assist database name/hash. Manual mode never saves or closes the GUI.
 
 Switching target/provider can discard ephemeral edits. REA's attached IDA
 contract leaves the user's GUI database open and does not save it. The direct
@@ -143,7 +157,19 @@ guidance; this run verifies real explicit engine switches, not an AI-model trial
 The focused Node checks passed 87 tests with one upstream 40-registration stress
 case exceeding its default 30-second deadline on Windows. Its isolated recheck
 with a 120-second deadline passed all assertions in 49.95 seconds. The receipt
-records both outcomes; the Python facade checks passed all six tests.
+records both outcomes; that attached-mode run passed six Python facade tests.
+
+### Automatic-start verification
+
+The [automatic-start receipt](verification/rea-plus-plus-autolaunch-windows.json)
+records two fresh PE AMD64 inputs with different hashes, neither opened manually.
+One MCP session analyzed A, switched to B with a new owned IDA process, then
+closed. It checked the reported process IDs, SHA-256, nonempty pseudocode, paths
+with spaces, cleanup of both workers and private workspaces, and preservation
+of the original user IDA process and input. Unit checks also cover failed startup,
+missing mesh readiness, identity mismatch, foreign-session refusal and cleanup retry.
+The current Python suite passes 16 checks. A missing IDA executable is also
+refused without spawning a worker or leaving pending cleanup.
 
 ## Attribution
 
