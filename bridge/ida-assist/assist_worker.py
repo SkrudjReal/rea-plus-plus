@@ -15,6 +15,8 @@ PROBE = "import json,os,ida_auto,ida_nalt\nprint(json.dumps({'pid':os.getpid(),'
 def find_ida(explicit):
     if explicit:
         executable = Path(explicit)
+        if executable.name.casefold() in ('idat.exe', 'idat64.exe'):
+            raise ValueError('IDA Assist requires the GUI executable. Set --ida or REA_IDA_EXECUTABLE to the absolute path of ida.exe instead of the batch executable.')
         if not executable.is_absolute() or not executable.is_file():
             raise ValueError('--ida must name an installed absolute IDA executable')
         return str(executable)
@@ -33,6 +35,18 @@ def input_digest(path):
         for chunk in iter(lambda: stream.read(1024 * 1024), b''):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def startup_failure(log_path, message):
+    # IDA writes the plugin startup banner before the loader output. Keep the
+    # read bounded and never include arbitrary database log contents in errors.
+    try:
+        with log_path.open('rb') as stream:
+            if b'IDA Assist: Skipping initialization in batch mode' in stream.read(16384).splitlines():
+                return f'IDA Assist skipped initialization in batch mode. Check the --ida path to ida.exe and remove batch flags from launch wrappers. Inspect {log_path}'
+    except OSError:
+        pass
+    return f'{message}; inspect {log_path}'
 
 
 class ManagedBridge:
@@ -80,7 +94,7 @@ class ManagedBridge:
             deadline = time.monotonic() + self.options.startup_timeout
             while time.monotonic() < deadline:
                 if self.process.poll() is not None:
-                    raise RuntimeError(f'IDA exited during startup; inspect {log_path}')
+                    raise RuntimeError(startup_failure(log_path, 'IDA exited during startup'))
                 if self.bridge is None:
                     try:
                         self.bridge = self.bridge_factory(self.options.assist, None,
@@ -95,7 +109,7 @@ class ManagedBridge:
                     self.bridge.timeout = self.options.timeout
                     return {'success': True, 'session': dict(self.session)}
                 time.sleep(0.25)
-            raise TimeoutError(f'IDA Assist did not finish startup and analysis; inspect {log_path}')
+            raise TimeoutError(startup_failure(log_path, 'IDA Assist did not finish startup and analysis'))
         except Exception as exc:
             # A completed rejection promises no worker: release ours before returning it.
             self.close()

@@ -12,6 +12,19 @@ worker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(worker)
 
 
+class ExecutableTests(unittest.TestCase):
+    def test_batch_executables_rejected_before_launch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ('idat.exe', 'IDAT64.EXE', 'ida.exe'):
+                path = Path(directory) / name
+                path.touch()
+                if name == 'ida.exe':
+                    self.assertEqual(worker.find_ida(path), str(path))
+                else:
+                    with self.assertRaisesRegex(ValueError, 'REA_IDA_EXECUTABLE.*ida[.]exe'):
+                        worker.find_ida(path)
+
+
 class WorkerTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -99,6 +112,18 @@ class WorkerTests(unittest.TestCase):
         self.assertIn('startup',result['error'])
         self.process.terminate.assert_called_once()
         self.assertEqual(self.manager.inventory(),{'sessions':[]})
+
+    def test_skipped_plugin_on_exit_reports_reason_without_copying_log(self):
+        def exit_with_banner(command, **kwargs):
+            log = Path(next(arg[2:] for arg in command if arg.startswith('-L')))
+            log.write_bytes(b'IDA Assist: Skipping initialization in batch mode\r\nprivate details')
+            self.process.poll.return_value = 1
+            return self.process
+        self.spawn.side_effect = exit_with_banner
+        result = self.manager.open(self.arguments)
+        self.assertIn('batch mode', result['error'])
+        self.assertNotIn('private details', result['error'])
+        self.assertEqual(self.manager.inventory(), {'sessions': []})
 
     def test_modern_health_and_read_result_shapes(self):
         self.manager.open(self.arguments)

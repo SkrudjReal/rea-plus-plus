@@ -797,3 +797,47 @@ $RECYCLE.BIN/
 !/scripts/lib/
 !/scripts/lib/**
 !/website/locales/messages.pot
+
+# Local analysis databases, private inputs and account state
+*.i64
+*.idb
+*.id[012]
+*.nam
+*.til
+/credentials/
+/secrets/
+/auth/
+/sessions/
+/mtproto/
+/user-data/
+/private-media/
+/profiles/
+*.private.toml
+*.private.yaml
+*.private.yml
+*.pfx
+*.p12
+
+# Scoped build outputs keep checked-in conformance fixtures visible.
+# Source: https://raw.githubusercontent.com/github/gitignore/main/C.gitignore
+/scripts/fixtures/**/*.o
+/tests/conformance/**/*.o
+/tests/conformance/**/*.d
+# Source: https://raw.githubusercontent.com/github/gitignore/main/VisualStudio.gitignore
+.vs/
+*.csproj.user
+/scripts/fixtures/dotnet-bundle/[Bb]in/
+/scripts/fixtures/dotnet-bundle/[Oo]bj/
+/tests/fixtures/nativeaot/[Bb]in/
+/tests/fixtures/nativeaot/[Oo]bj/
+# Source: https://raw.githubusercontent.com/github/gitignore/main/Objective-C.gitignore
+# Source: https://raw.githubusercontent.com/github/gitignore/main/Global/Xcode.gitignore
+xcuserdata/
+/tests/conformance/**/*.dSYM/
+# Source: https://raw.githubusercontent.com/github/gitignore/main/Global/Linux.gitignore
+.Trash-*
+.nfs*
+# Source: https://raw.githubusercontent.com/github/gitignore/main/Global/macOS.gitignore
+._*
+.AppleDouble
+.LSOverride

@@ -59,6 +59,9 @@ it("validates engine choices identically through MCP prompts and tools without s
       rendered_prompt: content.text,
     });
     expect(content.text).toContain("refresh_candidates: true");
+    expect(content.text).toContain("ida.exe -A");
+    expect(content.text).toContain("idat.exe");
+    expect(content.text).toContain("attached session");
     expect(content.text).toContain("never silently substitute another engine");
     expect(content.text).toContain("analysis_provider_binding");
   }

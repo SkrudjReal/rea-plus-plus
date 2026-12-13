@@ -352,6 +352,10 @@ Close/switch releases that worker; existing GUI sessions are preserved. See the
 [Assist connection guide](https://github.com/SkrudjReal/rea-plus-plus/blob/rea-plus-plus/docs/rea-plus-plus.md#connect-ida-assist-on-windows).
 Only optional manual attached mode requires an already-open input and an
 unambiguous `--database` selection. Check the input hash after binding in either mode.
+Automatic mode uses a hidden `ida.exe -A`. For a visible GUI use the attached
+registration. Never substitute a standalone `idat.exe` batch run for Assist.
+Report the verified binding, mode, analysis completion and any timeouts.
+Check other providers separately when one tool has a platform restriction.
 
 For an existing IDA MCP configuration, use `open_binary` with the original
 input binary and `provider_id: "ida"`. Only the Hex-Rays (`hexrays`) profile

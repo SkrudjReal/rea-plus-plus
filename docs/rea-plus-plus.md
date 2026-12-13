@@ -118,6 +118,22 @@ and can be set with `--startup-timeout` (up to 600 seconds). Choose a registrati
 and MCP-client request timeout long enough for the selected startup budget.
 For Codex, a per-server `tool_timeout_sec = 300` accommodates the example budget.
 
+#### Verify the connection
+
+| What you see                                        | What to check                                                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| No IDA window                                       | Automatic mode hides the private `ida.exe -A` window. For a visible database use the attached registration below.                                                              |
+| `IDA Assist: Skipping initialization in batch mode` | Check `--ida` and `REA_IDA_EXECUTABLE`. Select the installed GUI `ida.exe`. The console executables `idat.exe` and `idat64.exe` are rejected.                                  |
+| An IDA log or an MCP tool listing                   | Check `binary_session` after opening. Confirm the IDA binding and the selected input SHA-256. A standalone batch run cannot confirm an Assist connection.                      |
+| Analysis timeout                                    | Report the elapsed time, last confirmed binding and any partial results. Distinguish the worker startup limit from the registration and client request deadlines.              |
+| A platform error from an unrelated tool             | Check each provider separately. For example, a Linux-only ELF layout reader can be unavailable on Windows while `inspect_go_binary` can still read embedded Go build metadata. |
+
+When reporting a comparison, identify the engine and mode, input hash, analysis
+completion and sample size. Keep partial function counts separate from final
+counts. A successful decompiler call alone does not establish correctness.
+
+#### Attach to a visible database
+
 For manual attachment, use [the attached registration](../examples/ida-assist-attached.mcp.json):
 `mode: "attached"`, `protocol: "native"`, without `--launch`. That mode expects
 an already-open binary. With several databases, pass `--database` and an
